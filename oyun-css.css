@@ -1,0 +1,36 @@
+body {
+    background: #0f172a;
+    color: #f1f5f9;
+    font-family: 'Poppins', sans-serif;
+    text-align: center;
+    height: 100vh;
+    margin: 0;
+}
+
+h1 {
+    font-family: sans-serif;
+    color: white;
+    text-shadow: #38bdf8 0px 0px 10px;
+}
+
+canvas {
+    background: #1e293b;
+    border: 3px solid #38bdf8;
+    margin: 20px;
+    position: relative;
+    top: 25px;
+}
+
+.hud {
+    height: 500px;
+    width: 800px;
+    font-family: sans-serif;
+    text-shadow: #38bdf8 0px 0px 10px;
+    display: flex;
+    justify-content: space-around;
+    margin: 50px;
+    font-weight: bold;
+    position: relative;
+    top: -600px;
+    left: 250px;
+}

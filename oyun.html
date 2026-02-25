@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENGLISH ADVENTURE - PHYSICAL DESCRIPTION</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: #0a0a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        #gameCanvas {
+            border: 4px solid #ff00aa;
+            border-radius: 15px;
+            box-shadow: 0 0 50px #ff00aa;
+            background: linear-gradient(135deg, #1a1a3a, #2a0a3a);
+            cursor: none;
+        }
+
+        .game-ui {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 40px;
+            background: rgba(0,0,0,0.9);
+            padding: 15px 40px;
+            border-radius: 50px;
+            border: 2px solid #ff00aa;
+            color: white;
+            z-index: 10;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 30px #ff00aa;
+        }
+
+        .health-bar {
+            width: 200px;
+            height: 25px;
+            background: #330000;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid #ff4444;
+        }
+
+        .health-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #ff0000, #ff6600, #ffaa00);
+            transition: width 0.2s;
+        }
+
+        .score {
+            font-size: 28px;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 20px #ffd700;
+        }
+
+        .food-counter {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 22px;
+        }
+
+        .food-icon {
+            width: 35px;
+            height: 35px;
+            background: #ffd700;
+            border-radius: 50%;
+            box-shadow: 0 0 25px #ffd700;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.8; }
+        }
+
+        .question-panel {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(10, 10, 30, 0.98);
+            border: 4px solid #ff00aa;
+            border-radius: 30px;
+            padding: 40px;
+            color: white;
+            font-size: 24px;
+            text-align: center;
+            min-width: 700px;
+            display: none;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 100px #ff00aa;
+            animation: slideIn 0.3s ease;
+            border-image: repeating-linear-gradient(45deg, #ff00aa, #00ffff) 30;
+        }
+
+        @keyframes slideIn {
+            from { transform: translate(-50%, -60%); opacity: 0; }
+            to { transform: translate(-50%, -50%); opacity: 1; }
+        }
+
+        .question-title {
+            font-size: 24px;
+            color: #ff00aa;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 15px #ff00aa;
+        }
+
+        .question-text {
+            font-size: 32px;
+            margin-bottom: 30px;
+            color: #fff;
+            text-shadow: 0 0 20px #00ffff;
+            line-height: 1.4;
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 20px;
+        }
+
+        .timer-container {
+            width: 100%;
+            height: 15px;
+            background: #333;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .timer-bar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #00ff00, #ffff00, #ff0000);
+            transition: width 1s linear;
+        }
+
+        .timer-text {
+            font-size: 22px;
+            color: #ff00aa;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .option-btn {
+            background: linear-gradient(135deg, #2a1a3a, #1a0a2a);
+            color: white;
+            border: 2px solid #ff00aa;
+            padding: 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 22px;
+            transition: all 0.2s;
+            text-transform: capitalize;
+            font-weight: bold;
+        }
+
+        .option-btn:hover {
+            transform: scale(1.05);
+            background: linear-gradient(135deg, #ff00aa, #aa00ff);
+            border-color: #ffd700;
+            box-shadow: 0 0 30px #ff00aa;
+        }
+
+        .option-btn.correct {
+            background: linear-gradient(135deg, #00ff00, #00cc00);
+            border-color: #fff;
+            color: #000;
+            animation: correctFlash 0.5s;
+        }
+
+        .option-btn.wrong {
+            background: linear-gradient(135deg, #ff0000, #cc0000);
+            border-color: #fff;
+            animation: wrongShake 0.3s;
+        }
+
+        @keyframes correctFlash {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); box-shadow: 0 0 70px #00ff00; }
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-15px); }
+            75% { transform: translateX(15px); }
+        }
+
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.98);
+            border: 6px solid #ff0000;
+            border-radius: 40px;
+            padding: 70px;
+            color: white;
+            text-align: center;
+            font-size: 64px;
+            display: none;
+            z-index: 200;
+            box-shadow: 0 0 200px #ff0000;
+            animation: gameOverZoom 0.5s;
+        }
+
+        @keyframes gameOverZoom {
+            from { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+            to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        .game-over button {
+            margin-top: 40px;
+            padding: 25px 70px;
+            font-size: 32px;
+            background: linear-gradient(135deg, #00ff00, #00ffff);
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            color: #000;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .game-over button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 50px #00ff00;
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            color: rgba(255,255,255,0.7);
+            font-size: 18px;
+            background: rgba(0,0,0,0.7);
+            padding: 15px 25px;
+            border-radius: 15px;
+            border: 1px solid #ff00aa;
+        }
+
+        .floating-text {
+            position: absolute;
+            color: #ffd700;
+            font-size: 28px;
+            font-weight: bold;
+            pointer-events: none;
+            animation: floatUp 1.2s ease-out forwards;
+            text-shadow: 0 0 15px #ffd700;
+            z-index: 50;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-80px); opacity: 0; }
+        }
+
+        .question-counter {
+            font-size: 18px;
+            color: #00ffff;
+            margin-top: 15px;
+            letter-spacing: 2px;
+        }
+
+        .warning-flash {
+            animation: warning 0.2s infinite;
+        }
+
+        @keyframes warning {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.5); background: rgba(255,0,0,0.2); }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="game-ui">
+        <div class="score">⭐ <span id="score">0</span></div>
+        <div class="food-counter">
+            <div class="food-icon"></div>
+            <span id="foodCount">0</span>/8
+        </div>
+        <div class="health-bar">
+            <div class="health-fill" id="health" style="width: 100%"></div>
+        </div>
+        <div>LEVEL <span id="level">1</span></div>
+    </div>
+
+    <div class="question-panel" id="questionPanel">
+        <div class="question-title">⚡ PHYSICAL DESCRIPTION CHALLENGE ⚡</div>
+        <div class="question-text" id="questionText"></div>
+        
+        <div class="timer-text">
+            ⏰ <span id="timerDisplay">20</span> SECONDS LEFT
+        </div>
+        <div class="timer-container">
+            <div class="timer-bar" id="timerBar"></div>
+        </div>
+
+        <div class="options-grid" id="optionsContainer"></div>
+        
+        <div class="question-counter" id="questionCounter">
+            QUESTION 1/50
+        </div>
+    </div>
+
+    <div class="game-over" id="gameOver">
+        <div>💀 GAME OVER 💀</div>
+        <div style="font-size: 48px; margin: 30px;">FINAL SCORE: <span id="finalScore">0</span></div>
+        <button onclick="location.reload()">PLAY AGAIN</button>
+    </div>
+
+    <div class="controls">
+        ⬆️⬇️⬅️➡️ MOVE | ⭐ COLLECT 8 STARS → QUESTION | ❌ WRONG ANSWER = -25 HP
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = 1100;
+        canvas.height = 700;
+
+        // Oyun durumu
+        let gameRunning = true;
+        let score = 0;
+        let health = 100;
+        let level = 1;
+        let foodCollected = 0;
+        const foodNeeded = 8; // 8 yıldız gerek (daha az sıklıkla soru)
+        
+        // Soru sistemi
+        let questionActive = false;
+        let currentQuestion = null;
+        let questionTimer = 20;
+        let questionInterval = null;
+        let questionCount = 0;
+        const totalQuestions = 50;
+
+        // Oyuncu
+        const player = {
+            x: canvas.width / 2,
+            y: canvas.height / 2,
+            width: 35,
+            height: 35,
+            speed: 6,
+            color: '#00ffff',
+            invincible: false,
+            invincibleTimer: 0
+        };
+
+        // Tuşlar
+        const keys = {};
+
+        // Yemler (daha az sayıda)
+        let foods = [];
+
+        // Düşmanlar (gelişmiş)
+        let enemies = [];
+
+        // Partiküller
+        let particles = [];
+
+        /// ========== 50 FARKLI SORU (FİZİKSEL AĞIRLIKLI) ========== ///
+
+        const questions = [
+            // ===== SAÇ TİPLERİ (8 soru) =====
+            {
+                description: 'has long straight black hair',
+                options: ['long hair', 'short hair', 'curly hair', 'bald'],
+                correct: 'long hair',
+                category: 'hair'
+            },
+            {
+                description: 'has short curly blonde hair',
+                options: ['long hair', 'short hair', 'curly hair', 'wavy hair'],
+                correct: 'short hair',
+                category: 'hair'
+            },
+            {
+                description: 'has bouncy curly red hair',
+                options: ['straight hair', 'curly hair', 'wavy hair', 'bald'],
+                correct: 'curly hair',
+                category: 'hair'
+            },
+            {
+                description: 'has wavy brown hair',
+                options: ['straight hair', 'curly hair', 'wavy hair', 'spiky hair'],
+                correct: 'wavy hair',
+                category: 'hair'
+            },
+            {
+                description: 'has no hair at all',
+                options: ['long hair', 'short hair', 'curly hair', 'bald'],
+                correct: 'bald',
+                category: 'hair'
+            },
+            {
+                description: 'has hair in a ponytail',
+                options: ['ponytail', 'braids', 'bun', 'spiky'],
+                correct: 'ponytail',
+                category: 'hair'
+            },
+            {
+                description: 'has braided hair',
+                options: ['ponytail', 'braids', 'bun', 'mohawk'],
+                correct: 'braids',
+                category: 'hair'
+            },
+            {
+                description: 'has spiky hair like a hedgehog',
+                options: ['curly hair', 'wavy hair', 'spiky hair', 'bald'],
+                correct: 'spiky hair',
+                category: 'hair'
+            },
+
+            // ===== GÖZ RENKLERİ (5 soru) =====
+            {
+                description: 'has eyes like the ocean',
+                options: ['blue eyes', 'brown eyes', 'green eyes', 'gray eyes'],
+                correct: 'blue eyes',
+                category: 'eyes'
+            },
+            {
+                description: 'has eyes like chocolate',
+                options: ['blue eyes', 'brown eyes', 'green eyes', 'hazel eyes'],
+                correct: 'brown eyes',
+                category: 'eyes'
+            },
+            {
+                description: 'has eyes like grass',
+                options: ['blue eyes', 'brown eyes', 'green eyes', 'gray eyes'],
+                correct: 'green eyes',
+                category: 'eyes'
+            },
+            {
+                description: 'has eyes that change color between green and brown',
+                options: ['blue eyes', 'brown eyes', 'hazel eyes', 'gray eyes'],
+                correct: 'hazel eyes',
+                category: 'eyes'
+            },
+            {
+                description: 'has eyes like a storm cloud',
+                options: ['blue eyes', 'brown eyes', 'green eyes', 'gray eyes'],
+                correct: 'gray eyes',
+                category: 'eyes'
+            },
+
+            // ===== YÜZ ÖZELLİKLERİ (7 soru) =====
+            {
+                description: 'has small brown dots on the face',
+                options: ['freckles', 'dimples', 'mole', 'scar'],
+                correct: 'freckles',
+                category: 'face'
+            },
+            {
+                description: 'has small hollows on cheeks when smiling',
+                options: ['freckles', 'dimples', 'mole', 'scar'],
+                correct: 'dimples',
+                category: 'face'
+            },
+            {
+                description: 'has a small dark spot on the face',
+                options: ['freckles', 'dimples', 'mole', 'scar'],
+                correct: 'mole',
+                category: 'face'
+            },
+            {
+                description: 'has a mark from an old wound',
+                options: ['freckles', 'dimples', 'mole', 'scar'],
+                correct: 'scar',
+                category: 'face'
+            },
+            {
+                description: 'has hair above the upper lip',
+                options: ['beard', 'mustache', 'sideburns', 'goatee'],
+                correct: 'mustache',
+                category: 'face'
+            },
+            {
+                description: 'has hair on the chin and cheeks',
+                options: ['beard', 'mustache', 'sideburns', 'goatee'],
+                correct: 'beard',
+                category: 'face'
+            },
+            {
+                description: 'has hair on the sides of the face',
+                options: ['beard', 'mustache', 'sideburns', 'goatee'],
+                correct: 'sideburns',
+                category: 'face'
+            },
+
+            // ===== FİZİK YAPI (6 soru) =====
+            {
+                description: 'is very high, above average height',
+                options: ['tall', 'short', 'medium height', 'tiny'],
+                correct: 'tall',
+                category: 'body'
+            },
+            {
+                description: 'is not tall, below average height',
+                options: ['tall', 'short', 'medium height', 'giant'],
+                correct: 'short',
+                category: 'body'
+            },
+            {
+                description: 'has very little fat, thin body',
+                options: ['slim', 'muscular', 'overweight', 'athletic'],
+                correct: 'slim',
+                category: 'body'
+            },
+            {
+                description: 'has big muscles from exercise',
+                options: ['slim', 'muscular', 'overweight', 'weak'],
+                correct: 'muscular',
+                category: 'body'
+            },
+            {
+                description: 'has more body weight than average',
+                options: ['slim', 'muscular', 'overweight', 'athletic'],
+                correct: 'overweight',
+                category: 'body'
+            },
+            {
+                description: 'is fit and good at sports',
+                options: ['slim', 'muscular', 'overweight', 'athletic'],
+                correct: 'athletic',
+                category: 'body'
+            },
+
+            // ===== AKSESUARLAR (5 soru) =====
+            {
+                description: 'wears things to see better',
+                options: ['glasses', 'hat', 'earrings', 'necklace'],
+                correct: 'glasses',
+                category: 'accessories'
+            },
+            {
+                description: 'wears something on the head',
+                options: ['glasses', 'hat', 'earrings', 'scarf'],
+                correct: 'hat',
+                category: 'accessories'
+            },
+            {
+                description: 'wears jewelry on ears',
+                options: ['glasses', 'hat', 'earrings', 'bracelet'],
+                correct: 'earrings',
+                category: 'accessories'
+            },
+            {
+                description: 'wears jewelry around the neck',
+                options: ['earrings', 'necklace', 'bracelet', 'ring'],
+                correct: 'necklace',
+                category: 'accessories'
+            },
+            {
+                description: 'wears jewelry on the wrist',
+                options: ['earrings', 'necklace', 'bracelet', 'ring'],
+                correct: 'bracelet',
+                category: 'accessories'
+            },
+
+            // ===== YAŞ VE GÖRÜNÜM (4 soru) =====
+            {
+                description: 'is between 13-19 years old',
+                options: ['teenager', 'child', 'adult', 'elderly'],
+                correct: 'teenager',
+                category: 'age'
+            },
+            {
+                description: 'is a young person under 12',
+                options: ['teenager', 'child', 'adult', 'elderly'],
+                correct: 'child',
+                category: 'age'
+            },
+            {
+                description: 'is a grown person over 20',
+                options: ['teenager', 'child', 'adult', 'elderly'],
+                correct: 'adult',
+                category: 'age'
+            },
+            {
+                description: 'is an old person with wrinkles',
+                options: ['teenager', 'child', 'adult', 'elderly'],
+                correct: 'elderly',
+                category: 'age'
+            },
+
+            // ===== KİŞİLİK (15 soru) =====
+            {
+                description: 'always smiles and helps others',
+                options: ['friendly', 'shy', 'energetic', 'funny'],
+                correct: 'friendly',
+                category: 'personality'
+            },
+            {
+                description: 'speaks quietly and hides',
+                options: ['friendly', 'shy', 'energetic', 'lazy'],
+                correct: 'shy',
+                category: 'personality'
+            },
+            {
+                description: 'runs everywhere and never sits still',
+                options: ['calm', 'shy', 'energetic', 'lazy'],
+                correct: 'energetic',
+                category: 'personality'
+            },
+            {
+                description: 'tells jokes and makes people laugh',
+                options: ['serious', 'shy', 'funny', 'angry'],
+                correct: 'funny',
+                category: 'personality'
+            },
+            {
+                description: 'shares things and lends items',
+                options: ['helpful', 'selfish', 'lazy', 'rude'],
+                correct: 'helpful',
+                category: 'personality'
+            },
+            {
+                description: 'draws and writes stories',
+                options: ['creative', 'lazy', 'shy', 'boring'],
+                correct: 'creative',
+                category: 'personality'
+            },
+            {
+                description: 'waits for turn and says please',
+                options: ['polite', 'rude', 'lazy', 'shy'],
+                correct: 'polite',
+                category: 'personality'
+            },
+            {
+                description: 'never gives up',
+                options: ['determined', 'lazy', 'shy', 'weak'],
+                correct: 'determined',
+                category: 'personality'
+            },
+            {
+                description: 'always positive',
+                options: ['optimistic', 'pessimistic', 'sad', 'angry'],
+                correct: 'optimistic',
+                category: 'personality'
+            },
+            {
+                description: 'gets angry quickly',
+                options: ['patient', 'bad-tempered', 'calm', 'shy'],
+                correct: 'bad-tempered',
+                category: 'personality'
+            },
+            {
+                description: 'makes decisions easily',
+                options: ['decisive', 'shy', 'lazy', 'confused'],
+                correct: 'decisive',
+                category: 'personality'
+            },
+            {
+                description: 'worries about everything',
+                options: ['brave', 'anxious', 'calm', 'happy'],
+                correct: 'anxious',
+                category: 'personality'
+            },
+            {
+                description: 'likes meeting new people',
+                options: ['outgoing', 'shy', 'lazy', 'boring'],
+                correct: 'outgoing',
+                category: 'personality'
+            },
+            {
+                description: 'thinks about others',
+                options: ['considerate', 'selfish', 'lazy', 'rude'],
+                correct: 'considerate',
+                category: 'personality'
+            },
+            {
+                description: 'wants to be the best',
+                options: ['competitive', 'lazy', 'shy', 'calm'],
+                correct: 'competitive',
+                category: 'personality'
+            }
+        ];
+
+        // Soruları karıştır
+        function shuffleQuestions() {
+            for (let i = questions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [questions[i], questions[j]] = [questions[j], questions[i]];
+            }
+        }
+
+        // Başlangıçta karıştır
+        shuffleQuestions();
+
+        // Tuş dinleyicileri
+        window.addEventListener('keydown', (e) => {
+            keys[e.key.toLowerCase()] = true;
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keys[e.key.toLowerCase()] = false;
+        });
+
+        // Yem oluştur (daha seyrek)
+        function spawnFood() {
+            if (!gameRunning) return;
+            
+            if (foods.length < 4) { // Maksimum 4 yıldız aynı anda
+                foods.push({
+                    x: Math.random() * (canvas.width - 50) + 25,
+                    y: Math.random() * (canvas.height - 50) + 25,
+                    width: 30,
+                    height: 30,
+                    rotation: 0,
+                    pulse: 0
+                });
+            }
+        }
+
+        // Gelişmiş düşman oluştur
+        function spawnEnemy() {
+            if (!gameRunning) return;
+
+            const side = Math.floor(Math.random() * 4);
+            let x, y;
+            
+            switch(side) {
+                case 0: x = -50; y = Math.random() * canvas.height; break;
+                case 1: x = canvas.width + 50; y = Math.random() * canvas.height; break;
+                case 2: x = Math.random() * canvas.width; y = -50; break;
+                case 3: x = Math.random() * canvas.width; y = canvas.height + 50; break;
+            }
+
+            // 5 farklı düşman tipi
+            const types = [
+                { 
+                    name: 'normal',
+                    color: '#ff4444', 
+                    speed: 2.5, 
+                    size: 35, 
+                    health: 1,
+                    ability: 'none'
+                },
+                { 
+                    name: 'fast',
+                    color: '#ff9900', 
+                    speed: 4.5, 
+                    size: 30, 
+                    health: 1,
+                    ability: 'fast'
+                },
+                { 
+                    name: 'tank',
+                    color: '#aa2222', 
+                    speed: 1.5, 
+                    size: 50, 
+                    health: 3,
+                    ability: 'armor'
+                },
+                { 
+                    name: 'explosive',
+                    color: '#ff00ff', 
+                    speed: 2, 
+                    size: 40, 
+                    health: 2,
+                    ability: 'explode'
+                },
+                { 
+                    name: 'poison',
+                    color: '#00ff00', 
+                    speed: 2, 
+                    size: 35, 
+                    health: 1,
+                    ability: 'poison'
+                }
+            ];
+
+            const type = types[Math.floor(Math.random() * types.length)];
+
+            enemies.push({
+                x, y,
+                width: type.size,
+                height: type.size,
+                speed: type.speed,
+                color: type.color,
+                health: type.health,
+                maxHealth: type.health,
+                originalSpeed: type.speed,
+                ability: type.ability,
+                name: type.name
+            });
+        }
+
+        // Partikül oluştur (gelişmiş)
+        function createParticles(x, y, color, count = 15) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x, y,
+                    vx: (Math.random() - 0.5) * 12,
+                    vy: (Math.random() - 0.5) * 12,
+                    life: 1,
+                    color,
+                    size: Math.random() * 8 + 3
+                });
+            }
+        }
+
+        // Floating text
+        function createFloatingText(x, y, text, color, size = 28) {
+            const div = document.createElement('div');
+            div.className = 'floating-text';
+            div.style.left = x + 'px';
+            div.style.top = y + 'px';
+            div.style.color = color;
+            div.style.fontSize = size + 'px';
+            div.textContent = text;
+            document.body.appendChild(div);
+            
+            setTimeout(() => div.remove(), 1200);
+        }
+
+        // Soru göster
+        function showQuestion() {
+            if (questionActive || !gameRunning) return;
+
+            // Sıradaki soru
+            currentQuestion = questions[questionCount % questions.length];
+            questionCount++;
+            
+            if (questionCount >= totalQuestions) {
+                shuffleQuestions();
+                questionCount = 0;
+            }
+
+            questionActive = true;
+            questionTimer = 20;
+
+            // Tüm düşmanları durdur
+            enemies.forEach(enemy => {
+                enemy.speed = 0;
+            });
+
+            // Soru panelini göster
+            const panel = document.getElementById('questionPanel');
+            const questionText = document.getElementById('questionText');
+            const optionsContainer = document.getElementById('optionsContainer');
+            const timerDisplay = document.getElementById('timerDisplay');
+            const timerBar = document.getElementById('timerBar');
+            const questionCounter = document.getElementById('questionCounter');
+
+            questionText.textContent = `"${currentQuestion.description}"`;
+            timerDisplay.textContent = '20';
+            timerBar.style.width = '100%';
+            
+            questionCounter.textContent = `QUESTION ${(questionCount % totalQuestions) + 1}/${totalQuestions}`;
+
+            optionsContainer.innerHTML = '';
+            currentQuestion.options.forEach(option => {
+                const btn = document.createElement('div');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => checkAnswer(option);
+                optionsContainer.appendChild(btn);
+            });
+
+            panel.style.display = 'block';
+
+            // Zamanlayıcı
+            if (questionInterval) clearInterval(questionInterval);
+            
+            questionInterval = setInterval(() => {
+                questionTimer--;
+                timerDisplay.textContent = questionTimer;
+                timerBar.style.width = (questionTimer / 20 * 100) + '%';
+                
+                // Renk değişimi
+                if (questionTimer <= 5) {
+                    timerBar.style.background = 'linear-gradient(90deg, #ff0000, #ff6600)';
+                }
+                
+                if (questionTimer <= 0) {
+                    clearInterval(questionInterval);
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+
+        // Zaman aşımı (CEZA BÜYÜK)
+        function handleTimeout() {
+            if (!questionActive) return;
+
+            const buttons = document.querySelectorAll('.option-btn');
+            const panel = document.getElementById('questionPanel');
+
+            // Doğru cevabı göster
+            buttons.forEach(btn => {
+                if (btn.textContent === currentQuestion.correct) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            // BÜYÜK CEZA: -30 CAN (zaman aşımı daha acımasız)
+            health -= 30;
+            document.getElementById('health').style.width = Math.max(0, health) + '%';
+            
+            // 3 yeni düşman gelir (ceza)
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => spawnEnemy(), i * 200);
+            }
+
+            createFloatingText(canvas.width/2, canvas.height/2, 'TIME OUT! -30 HP', '#ff0000', 36);
+
+            if (health <= 0) {
+                gameOver();
+            }
+
+            setTimeout(() => {
+                panel.style.display = 'none';
+                questionActive = false;
+                
+                enemies.forEach(enemy => {
+                    enemy.speed = enemy.originalSpeed;
+                });
+            }, 1500);
+        }
+
+        // Cevap kontrol (YANLIŞ CEVAPTA ANINDA CAN GİDER)
+        function checkAnswer(selected) {
+            if (!questionActive) return;
+
+            clearInterval(questionInterval);
+
+            const buttons = document.querySelectorAll('.option-btn');
+            const panel = document.getElementById('questionPanel');
+
+            if (selected === currentQuestion.correct) {
+                // DOĞRU CEVAP
+                buttons.forEach(btn => {
+                    if (btn.textContent === selected) {
+                        btn.classList.add('correct');
+                    }
+                });
+
+                // Ödüller
+                let points = 50;
+                if (currentQuestion.category === 'hair' || currentQuestion.category === 'eyes' || currentQuestion.category === 'face') {
+                    points = 70; // Fiziksel sorulara bonus
+                }
+                
+                score += points;
+                document.getElementById('score').textContent = score;
+                
+                // Tüm düşmanları yok et
+                enemies.forEach(enemy => {
+                    createParticles(enemy.x, enemy.y, enemy.color, 20);
+                });
+                enemies = [];
+                
+                // Yeni yemler (5 yeni yıldız)
+                for (let i = 0; i < 5; i++) {
+                    setTimeout(() => spawnFood(), i * 100);
+                }
+
+                createFloatingText(canvas.width/2, canvas.height/2, `+${points} ⭐`, '#ffd700', 40);
+                
+                // Sağlık yenile
+                health = Math.min(100, health + 20);
+                document.getElementById('health').style.width = health + '%';
+
+                setTimeout(() => {
+                    panel.style.display = 'none';
+                    questionActive = false;
+                    
+                    enemies.forEach(enemy => {
+                        enemy.speed = enemy.originalSpeed;
+                    });
+                }, 1000);
+            } else {
+                // YANLIŞ CEVAP - ANINDA CAN GİDER
+                buttons.forEach(btn => {
+                    if (btn.textContent === currentQuestion.correct) {
+                        btn.classList.add('correct');
+                    }
+                    if (btn.textContent === selected) {
+                        btn.classList.add('wrong');
+                    }
+                });
+
+                // DOĞRUDAN CAN GİDER (düşman beklemez)
+                health -= 25; // 25 can gider
+                document.getElementById('health').style.width = Math.max(0, health) + '%';
+                
+                // Yanlış cevap efekti
+                createFloatingText(player.x, player.y - 50, '-25 HP', '#ff0000', 40);
+                
+                // Kırmızı flash efekti
+                document.body.style.backgroundColor = '#330000';
+                setTimeout(() => document.body.style.backgroundColor = '', 200);
+                
+                // 2 yeni düşman gelir (ceza)
+                for (let i = 0; i < 2; i++) {
+                    setTimeout(() => spawnEnemy(), i * 300);
+                }
+
+                if (health <= 0) {
+                    gameOver();
+                }
+
+                setTimeout(() => {
+                    panel.style.display = 'none';
+                    questionActive = false;
+                    
+                    enemies.forEach(enemy => {
+                        enemy.speed = enemy.originalSpeed;
+                    });
+                }, 1500);
+            }
+        }
+
+        // Oyuncu hareketi
+        function movePlayer() {
+            if (!gameRunning || questionActive) return;
+
+            let dx = 0, dy = 0;
+            
+            if (keys['arrowup'] || keys['w']) dy -= 1;
+            if (keys['arrowdown'] || keys['s']) dy += 1;
+            if (keys['arrowleft'] || keys['a']) dx -= 1;
+            if (keys['arrowright'] || keys['d']) dx += 1;
+
+            if (dx !== 0 || dy !== 0) {
+                const length = Math.sqrt(dx * dx + dy * dy);
+                dx = (dx / length) * player.speed;
+                dy = (dy / length) * player.speed;
+            }
+
+            player.x = Math.max(20, Math.min(canvas.width - 20, player.x + dx));
+            player.y = Math.max(20, Math.min(canvas.height - 20, player.y + dy));
+        }
+
+        // Yem toplama
+        function collectFood() {
+            for (let i = foods.length - 1; i >= 0; i--) {
+                const food = foods[i];
+                
+                const distance = Math.hypot(player.x - food.x, player.y - food.y);
+                
+                if (distance < 35) {
+                    foods.splice(i, 1);
+                    foodCollected++;
+                    document.getElementById('foodCount').textContent = foodCollected;
+                    
+                    createParticles(food.x, food.y, '#ffd700', 10);
+                    createFloatingText(food.x, food.y, '+1 ⭐', '#ffd700', 24);
+
+                    // 8 yıldız toplandı mı?
+                    if (foodCollected >= foodNeeded) {
+                        foodCollected = 0;
+                        document.getElementById('foodCount').textContent = foodCollected;
+                        showQuestion();
+                    }
+
+                    // Yeni yıldız ekle (daha seyrek)
+                    if (foods.length < 3) {
+                        spawnFood();
+                    }
+                }
+            }
+        }
+
+        // Düşmanları güncelle (gelişmiş yetenekler)
+        function updateEnemies() {
+            if (questionActive) return;
+
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                const enemy = enemies[i];
+                
+                const dx = player.x - enemy.x;
+                const dy = player.y - enemy.y;
+                const distance = Math.hypot(dx, dy);
+                
+                if (distance > 0) {
+                    enemy.x += (dx / distance) * enemy.speed;
+                    enemy.y += (dy / distance) * enemy.speed;
+                }
+
+                // Düşman özel yetenekleri
+                if (enemy.ability === 'fast' && distance < 200) {
+                    // Yakındaysa daha hızlı
+                    enemy.speed = enemy.originalSpeed * 1.5;
+                }
+
+                if (!player.invincible && !questionActive) {
+                    const playerDistance = Math.hypot(player.x - enemy.x, player.y - enemy.y);
+                    
+                    if (playerDistance < 35) {
+                        // Normal hasar
+                        let damage = 15;
+                        
+                        // Özel yetenek hasarları
+                        if (enemy.ability === 'poison') {
+                            damage = 25; // Zehirli daha çok hasar
+                            createFloatingText(player.x, player.y, 'POISON!', '#00ff00', 30);
+                        }
+                        if (enemy.ability === 'explode') {
+                            damage = 20;
+                            // Patlama efekti
+                            createParticles(enemy.x, enemy.y, '#ff00ff', 20);
+                        }
+                        
+                        health -= damage;
+                        document.getElementById('health').style.width = Math.max(0, health) + '%';
+                        
+                        player.invincible = true;
+                        player.invincibleTimer = 90; // 1.5 saniye
+                        
+                        createParticles(player.x, player.y, '#ff0000', 20);
+                        createFloatingText(player.x, player.y, `-${damage} HP`, '#ff0000', 30);
+
+                        enemy.health--;
+                        
+                        if (enemy.health <= 0) {
+                            createParticles(enemy.x, enemy.y, enemy.color, 20);
+                            
+                            // Patlayıcı düşman ölünce ek hasar
+                            if (enemy.ability === 'explode') {
+                                health -= 10;
+                                createFloatingText(player.x, player.y, 'EXPLOSION! -10', '#ff8800', 30);
+                            }
+                            
+                            enemies.splice(i, 1);
+                            score += 25;
+                            document.getElementById('score').textContent = score;
+                        }
+
+                        if (health <= 0) {
+                            gameOver();
+                        }
+                    }
+                }
+            }
+        }
+
+        // Partikülleri güncelle
+        function updateParticles() {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= 0.02;
+                
+                if (p.life <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+        }
+
+        // Invincible güncelle
+        function updateInvincible() {
+            if (player.invincible) {
+                player.invincibleTimer--;
+                if (player.invincibleTimer <= 0) {
+                    player.invincible = false;
+                }
+            }
+        }
+
+        // Oyun bitişi
+        function gameOver() {
+            gameRunning = false;
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('gameOver').style.display = 'block';
+            
+            // Kırmızı flash
+            document.body.style.animation = 'warning 0.1s infinite';
+        }
+
+        // Seviye kontrolü
+        function checkLevel() {
+            if (score >= level * 300) {
+                level++;
+                document.getElementById('level').textContent = level;
+                
+                // Daha çok düşman
+                for (let i = 0; i < level + 3; i++) {
+                    setTimeout(() => spawnEnemy(), i * 200);
+                }
+                
+                createFloatingText(canvas.width/2, canvas.height/2, `LEVEL ${level}!`, '#00ffff', 50);
+            }
+        }
+
+        // Çizim (gelişmiş)
+        function draw() {
+            // Arkaplan
+            ctx.fillStyle = '#0a0a1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Hareketli grid
+            ctx.strokeStyle = 'rgba(255, 0, 170, 0.1)';
+            ctx.lineWidth = 1;
+            
+            const time = Date.now() / 1000;
+            
+            for (let i = 0; i < canvas.width; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(i + Math.sin(time) * 10, 0);
+                ctx.lineTo(i + Math.cos(time) * 10, canvas.height);
+                ctx.stroke();
+            }
+            
+            for (let i = 0; i < canvas.height; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(0, i + Math.cos(time) * 10);
+                ctx.lineTo(canvas.width, i + Math.sin(time) * 10);
+                ctx.stroke();
+            }
+
+            // Partiküller
+            particles.forEach(p => {
+                ctx.globalAlpha = p.life;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+
+            // Yemler (büyük yıldızlar)
+            foods.forEach(food => {
+                ctx.shadowColor = '#ffd700';
+                ctx.shadowBlur = 30;
+                
+                ctx.fillStyle = '#ffd700';
+                ctx.beginPath();
+                
+                for (let i = 0; i < 5; i++) {
+                    const angle = (i * 72 - 90 + Date.now()/200) * Math.PI / 180;
+                    const x1 = food.x + Math.cos(angle) * 18;
+                    const y1 = food.y + Math.sin(angle) * 18;
+                    const x2 = food.x + Math.cos(angle + 36 * Math.PI / 180) * 9;
+                    const y2 = food.y + Math.sin(angle + 36 * Math.PI / 180) * 9;
+                    
+                    if (i === 0) {
+                        ctx.moveTo(x1, y1);
+                    } else {
+                        ctx.lineTo(x1, y1);
+                    }
+                    ctx.lineTo(x2, y2);
+                }
+                
+                ctx.closePath();
+                ctx.fill();
+                
+                ctx.shadowBlur = 0;
+            });
+
+            // Düşmanlar (gelişmiş çizim)
+            enemies.forEach(enemy => {
+                // Ana gövde
+                ctx.fillStyle = enemy.color;
+                ctx.beginPath();
+                ctx.arc(enemy.x, enemy.y, enemy.width/2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Gözler (kızgın)
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(enemy.x - enemy.width/4, enemy.y - enemy.height/4, enemy.width/5, 0, Math.PI * 2);
+                ctx.arc(enemy.x + enemy.width/4, enemy.y - enemy.height/4, enemy.width/5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Göz bebekleri (kırmızı)
+                ctx.fillStyle = '#ff0000';
+                ctx.beginPath();
+                ctx.arc(enemy.x - enemy.width/4 - 3, enemy.y - enemy.height/4 - 3, enemy.width/10, 0, Math.PI * 2);
+                ctx.arc(enemy.x + enemy.width/4 - 3, enemy.y - enemy.height/4 - 3, enemy.width/10, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Ağız (öfkeli)
+                ctx.beginPath();
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 4;
+                ctx.arc(enemy.x, enemy.y + enemy.height/6, enemy.width/6, 0.2, Math.PI - 0.2);
+                ctx.stroke();
+
+                // Özel yetenek göstergeleri
+                if (enemy.ability === 'poison') {
+                    ctx.fillStyle = '#00ff00';
+                    ctx.beginPath();
+                    ctx.arc(enemy.x, enemy.y - enemy.height/2, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                if (enemy.ability === 'explode') {
+                    ctx.fillStyle = '#ff8800';
+                    ctx.beginPath();
+                    ctx.arc(enemy.x, enemy.y - enemy.height/2, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Can çubuğu
+                if (enemy.health > 1) {
+                    ctx.fillStyle = '#ff0000';
+                    ctx.fillRect(enemy.x - 25, enemy.y - 40, 50, 8);
+                    
+                    ctx.fillStyle = '#00ff00';
+                    ctx.fillRect(enemy.x - 25, enemy.y - 40, 50 * (enemy.health / enemy.maxHealth), 8);
+                }
+            });
+
+            // Oyuncu (daha havalı)
+            if (player.invincible && Math.floor(Date.now() / 100) % 2 === 0) {
+                ctx.fillStyle = '#ffffff';
+                ctx.shadowColor = '#ffffff';
+            } else {
+                ctx.fillStyle = player.color;
+                ctx.shadowColor = '#00ffff';
+            }
+            
+            ctx.shadowBlur = 30;
+            
+            // Karakter (daha büyük)
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, 22, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Gözler
+            ctx.fillStyle = '#fff';
+            ctx.shadowBlur = 0;
+            ctx.beginPath();
+            ctx.arc(player.x - 9, player.y - 6, 6, 0, Math.PI * 2);
+            ctx.arc(player.x + 9, player.y - 6, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(player.x - 10, player.y - 7, 3, 0, Math.PI * 2);
+            ctx.arc(player.x + 8, player.y - 7, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Gülümseme
+            ctx.beginPath();
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 3;
+            ctx.arc(player.x, player.y + 6, 10, 0.1, Math.PI - 0.1);
+            ctx.stroke();
+
+            ctx.shadowBlur = 0;
+        }
+
+        // Oyun döngüsü
+        function gameLoop() {
+            if (gameRunning) {
+                movePlayer();
+                collectFood();
+                updateEnemies();
+                updateParticles();
+                updateInvincible();
+                checkLevel();
+
+                // Düşman ekle (daha az sıklıkla)
+                if (enemies.length < 4 + level && Math.random() < 0.008) {
+                    spawnEnemy();
+                }
+
+                // Yem ekle (daha az sıklıkla)
+                if (foods.length < 3 && Math.random() < 0.01) {
+                    spawnFood();
+                }
+            }
+
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Başlangıç
+        for (let i = 0; i < 4; i++) {
+            spawnFood();
+        }
+
+        for (let i = 0; i < 3; i++) {
+            spawnEnemy();
+        }
+
+        gameLoop();
+    </script>
+</body>
+</html>
